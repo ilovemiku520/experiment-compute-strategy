@@ -1,0 +1,4 @@
+interface:
+  display_name: "Experiment Compute Strategy"
+  short_description: "Plan research runs around billing rules and local limits"
+  default_prompt: "Use $experiment-compute-strategy to classify the charges for my experiment and plan where to run each stage, when to scale, and when to release resources."
