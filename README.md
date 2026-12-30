@@ -2,11 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-This Codex skill helps you decide where and how to run research experiments. It first defines the research question and the criteria for interpreting the results, checks how the platform bills for usage, then inspects local hardware. **Available GPU memory and runtime compatibility are hard constraints.** The skill rules out plans that exceed available memory at peak usage or lack support for the required operations or precision.
+This Codex skill helps you decide where to run research experiments, what to run first and when to stop. It starts with the experimental goal and the platform’s billing rules, then checks local hardware. It treats available GPU memory and runtime compatibility as hard constraints and ranks feasible plans by how much useful experimental evidence they can produce per dollar.
 
-Among feasible plans that answer the same question, the goal is to **maximize useful experimental evidence per dollar**. A reproducible comparison showing no improvement can still tell you whether a new method is worth pursuing.
-
-Run locally whenever feasible. When the experiment requires cloud resources, use the billing rules to guide batching and model reuse. On a time-billed GPU, group compatible experiments so they can run back to back after a single model load. On a token-priced API, check how the provider charges for cached tokens before planning around a shared input prefix.
+**Run locally whenever feasible.** When you need cloud resources, let the billing model guide batching and model reuse. On a GPU billed by time, load the model once and run compatible ablations back to back. If you’re measuring cold starts, include model loading in every timed run. For an API that charges by the token, check for repeated context and review output length. If you’ve prepaid for a fixed time slot, run the most decisive comparisons first.
 
 [Read the decision table](skills/experiment-compute-strategy/references/billing-models.md) · [Inspect the skill](skills/experiment-compute-strategy/SKILL.md)
 
