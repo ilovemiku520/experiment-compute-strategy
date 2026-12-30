@@ -1,5 +1,7 @@
 # Experiment Compute Strategy
 
+**English** · [简体中文](README.zh-CN.md)
+
 A Codex skill for choosing how to run research experiments under different billing models. It classifies each charge, checks local capacity and proposes an experiment plan with a stopping rule.
 
 **The same experiment can call for different schedules.** On a rented GPU, queue compatible ablations behind one model load. On a token-priced endpoint, check repeated context and output length. In a prepaid window, run the decisive comparisons before the usable cutoff. When cold starts are the research question, preserve them.
