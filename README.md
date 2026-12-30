@@ -2,9 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-A Codex skill for choosing how to run research experiments under different billing models. It classifies each charge, checks local capacity and proposes an experiment plan with a stopping rule.
+This Codex skill helps you decide where and how to run research experiments. It first defines the research question and the criteria for interpreting the results, checks how the platform bills for usage, then inspects local hardware. **Available GPU memory and runtime compatibility are hard constraints.** The skill rules out plans that exceed available memory at peak usage or lack support for the required operations or precision.
 
-**The same experiment can call for different schedules.** On a rented GPU, queue compatible ablations behind one model load. On a token-priced endpoint, check repeated context and output length. In a prepaid window, run the decisive comparisons before the usable cutoff. When cold starts are the research question, preserve them.
+Among feasible plans that answer the same question, the goal is to **maximize useful experimental evidence per dollar**. A reproducible comparison showing no improvement can still tell you whether a new method is worth pursuing.
+
+Run locally whenever feasible. When the experiment requires cloud resources, use the billing rules to guide batching and model reuse. On a time-billed GPU, group compatible experiments so they can run back to back after a single model load. On a token-priced API, check how the provider charges for cached tokens before planning around a shared input prefix.
 
 [Read the decision table](skills/experiment-compute-strategy/references/billing-models.md) · [Inspect the skill](skills/experiment-compute-strategy/SKILL.md)
 
