@@ -16,17 +16,42 @@ Where the experiment runs depends on the target machine, the workload and the da
 - **Shared memory or multiple devices.** Budget shared memory once. For separate devices, check free memory on each. Compare independent trials with sharding, including communication overhead.
 - **Remote or restricted environments.** Use the resources visible to the job inside its container or scheduler allocation. If access is unavailable, give a conditional plan. Account for transfer time, queues, other users and where the data may go.
 
+## Detect the target environment
+
+When placement depends on local resources, the skill runs the bundled [Python detector](skills/experiment-compute-strategy/scripts/detect_environment.py) on the target. You can also run it from the repository root with a trusted Python 3.10+ interpreter. Replace `python` with `python3`, `py -3` or the project interpreter as needed. No additional packages are required.
+
+```sh
+python -I -S -B skills/experiment-compute-strategy/scripts/detect_environment.py
+python -I -S -B skills/experiment-compute-strategy/scripts/detect_environment.py --workload infer --billing allocated --billing quota --interruptible --ram-peak-mib 8192
+```
+
+The first command prints a JSON inventory and a preliminary plan. The second considers an interruptible allocation billed against a quota, with an example host RAM requirement of 8192 MiB. Replace that value with your estimated peak or omit it. A local memory shortfall can change the first step to streaming smaller shards before reserving capacity. An eligible local accelerator can justify a local comparison before spending shared quota.
+
+| System | Best-effort observations |
+| --- | --- |
+| Windows | CPU, visible and available RAM, display drivers and compute device candidates via PowerShell and CIM |
+| macOS | CPU, physical RAM, graphics devices and unified-memory hints via sysctl and system_profiler |
+| Linux | CPU, memory, process affinity, standard cgroup v2 limits, PCI, DRM and compute devices via procfs and sysfs |
+
+On Windows and Linux, the detector also checks standard locations for `nvidia-smi` and reports memory per device when available. Device lists can overlap. It reads selected package metadata for the chosen interpreter, including machine learning frameworks and static PyTorch build information. User-site and custom import paths may be absent in isolated mode. It does not import those packages, run benchmarks, submit jobs or query billing accounts. Treat missing fields as unknown and verify actual backend support.
+
+- Select `--workload general|prepare|train|infer|evaluate`. Repeat `--billing` for charges on the same plan. Omit it for unknown terms and compare separate plans individually.
+- Set `--workdir` to a trusted local directory to check free space. The default is the current directory. Use `--skip-disk` on network or uncertain mounts and `--local-only` for a plan confined to this target.
+- Supply known additional needs with `--ram-peak-mib` and `--scratch-mib`. Use `--gpu-peak-mib` for a single replica's peak on one NVIDIA device. The screen flags insufficient headroom. Passing it does not guarantee that a job fits.
+
+The report goes to standard output. Keep it local unless you choose to share it. The detector does not request hostnames or serial numbers. It omits the working path and reports visibility flags by name only. Hardware models and software versions can still identify a configuration.
+
 ## What the skill distinguishes
 
-| Billing model | First question |
-| --- | --- |
-| Allocated resource time | Which state actually ends the charge? |
-| Active execution time | Which intervals count when requests overlap or a worker waits? |
-| Per request, job or batch | What happens to the fee on partial failure? |
-| Per token or other work unit | Which inputs, outputs and cache operations are priced separately? |
-| Prepaid capacity window | When must outputs be safe outside the allocation? |
-| Recurring fee or commitment | What would this run displace or push into overage? |
-| Credits or quota | Which services qualify, and what happens at exhaustion? |
+| `--billing` | Billing model | First question |
+| --- | --- | --- |
+| `allocated` | Allocated resource time | Which state actually ends the charge? |
+| `active` | Active execution time | Which intervals count when requests overlap or a worker waits? |
+| `request` | Per request, job or batch | What happens to the fee on partial failure? |
+| `unit` | Per token or other work unit | Which inputs, outputs and cache operations are priced separately? |
+| `prepaid` | Prepaid capacity window | When must outputs be safe outside the allocation? |
+| `commitment` | Recurring fee or commitment | What would this run displace or push into overage? |
+| `quota` | Credits or quota | Which services qualify, and what happens at exhaustion? |
 
 A single plan can combine several rows. Apply minimums, billing increments, interruption risk, data transfer and retained storage wherever relevant. Compare useful evidence per dollar, including informative failures, while protecting quality and deadlines.
 
@@ -37,7 +62,7 @@ Copy the entire [skill directory](skills/experiment-compute-strategy) into one [
 - For one repository, use `.agents/skills/experiment-compute-strategy/` under the repository root.
 - For one user, use `~/.agents/skills/experiment-compute-strategy/`.
 
-Open a new session and invoke `$experiment-compute-strategy`, or describe a compute decision in ordinary language. The package consists of instructions, a reference table, interface metadata and a license. It has no executable hooks, credentials or fixed price list. Check current plan terms before acting.
+Open a new session and invoke `$experiment-compute-strategy`, or describe a compute decision in ordinary language. The package includes the detector, instructions, a reference table, interface metadata and a license. It has no install hooks, credentials or fixed price list. Check current plan terms before acting.
 
 For an optional explicit [AGENTS.md](https://developers.openai.com/codex/guides/agents-md/) rule, append the following to your existing instructions.
 
@@ -62,6 +87,8 @@ The plan should consider running a separate trial on each available GPU, check h
 - [Request and instance billing](https://cloud.google.com/run/pricing) and [load and idle time](https://modal.com/pricing) illustrate different clocks. [VM billing states](https://learn.microsoft.com/en-us/azure/virtual-machines/states-billing) explain why guest shutdown may leave an allocation billable.
 - [Token categories](https://developers.openai.com/api/docs/pricing), [capacity windows](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html), [commitment coverage](https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html) and [compute unit allowances](https://research.google.com/colaboratory/faq.html) illustrate how the marginal charge can change.
 - [Managed job recovery](https://docs.skypilot.ai/en/latest/examples/managed-jobs.html) and [research on spot scheduling under deadlines](https://www.usenix.org/conference/nsdi24/presentation/wu-zhanghao) motivate checkpoint and deadline checks.
+
+To run the [offline fixture tests](tests/test_detector.py) from the repository root, use `python -I -S -B tests/test_detector.py`.
 
 ## License
 

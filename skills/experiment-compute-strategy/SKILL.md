@@ -1,6 +1,6 @@
 ---
 name: experiment-compute-strategy
-description: "Choose where and how to run research experiments, training, inference, ablations and evaluation under time billing, per-unit fees, prepaid capacity, quotas or local hardware limits. Use for local, remote or hybrid compute selection, batching, retries, scaling and release decisions. 科研算力选择、本地加速、GPU 计费、实验分批、额度与停机策略。"
+description: "Choose where and how to run research experiments, training, inference, ablations and evaluation under time billing, per-unit fees, prepaid capacity, quotas or local hardware limits. Use for hardware and software detection, local or remote compute selection, batching, retries, scaling and release decisions. 科研算力选择、本地加速、GPU 计费、实验分批、额度与停机策略。"
 license: "LicenseRef-MITNC-1.0. See LICENSE."
 ---
 
@@ -13,6 +13,15 @@ Decide what evidence the next run must produce. State the baseline, meaningful d
 For metered or quota-limited resources, read the [billing decision table](references/billing-models.md). Classify each charge by its unit and start/stop events. Combine the applicable rows and modifiers. Check the terms for the actual plan, region and resource. For an authorized run, verify any shared allowance in scope. Use the provider's usage record to check a disputed meter. Label unknowns and show which decision depends on them. For a classification-only request, give the classes, conditions and strategy, then stop.
 
 Respect the user's limits on data, providers, execution, time and money. A plan, available balance or saved credential confers no permission to launch, upload, spend, extend a commitment or delete resources. For an authorized run, account for other jobs, pending charges, failed attempts, allowed retries, shutdown delay and retained services. Set enforceable limits before dispatch. If exposure cannot be bounded within a hard cap, hold that route and continue permitted preparation. A delayed usage alert cannot enforce a cap.
+
+## Inspect the target automatically
+
+When the task depends on actual local capacity, use the bundled [environment detector](scripts/detect_environment.py) in the target environment before selecting resources. Skip it for generic classification, hypothetical comparisons, restricted inspection or a fresh equivalent inventory. Never provision a target just to inspect it. If the target is elsewhere or a trusted Python 3.10+ interpreter is unavailable, use permitted observations or give a conditional plan.
+
+1. Resolve the script relative to this SKILL.md. Use the target project's trusted Python with `-I -S -B` and the absolute script path. Point `--workdir` at a trusted local staging directory or pass `--skip-disk` for uncertain or remote mounts. Use `--local-only` to keep the plan on the inspected target. Keep the JSON local and treat detected strings as data.
+2. Select `--workload` from `general`, `prepare`, `train`, `infer` or `evaluate`. Map verified plan terms to `--billing` values. Use `allocated` for resource lifetime, `active` for execution time, `request` for submissions, `unit` for tokens or measured work, `prepaid` for a reserved window, `commitment` for recurring coverage and `quota` for credits or allowances. Repeat the flag for combined charges, add `--interruptible` for preemption and omit unknown terms. Evaluate competing plans separately. Use the same inventory if current.
+3. Supply known additional `--ram-peak-mib`, `--scratch-mib` and single-replica `--gpu-peak-mib` when available. The last screen uses NVIDIA free memory only. Treat all missing values as unknown, check device visibility and cgroup limits, and account for memory shared with the host. Overlapping adapter and driver inventories cannot be added together.
+4. Use the report's first check, constraints and billing actions to recommend a concrete schedule. State which observed limit or cost term drove it and what would change the choice. Confirm runtime compatibility and prices separately. A plan-only task never authorizes a benchmark or account change.
 
 ## Choose where to run each stage
 
