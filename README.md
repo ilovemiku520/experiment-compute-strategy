@@ -8,6 +8,14 @@ A Codex skill for choosing how to run research experiments under different billi
 
 [Read the decision table](skills/experiment-compute-strategy/references/billing-models.md) · [Inspect the skill](skills/experiment-compute-strategy/SKILL.md)
 
+## Choose the execution environment
+
+Where the experiment runs depends on the target machine, the workload and the data policy. The skill can plan fully local, remote or hybrid runs. It makes no assumptions about the operating system, hardware vendor, framework or cloud account.
+
+- **CPU or local accelerator.** Consider the whole experiment on a CPU, GPU, NPU or another compatible device. Check the actual runtime, supported operations and precision. A missing CUDA backend leaves other acceleration options open.
+- **Shared memory or multiple devices.** Budget shared memory once. For separate devices, check free memory on each. Compare independent trials with sharding, including communication overhead.
+- **Remote or restricted environments.** Use the resources visible to the job inside its container or scheduler allocation. If access is unavailable, give a conditional plan. Account for transfer time, queues, other users and where the data may go.
+
 ## What the skill distinguishes
 
 | Billing model | First question |
@@ -44,6 +52,10 @@ Respect plan-only requests, data boundaries and existing spending permissions.
 > Use $experiment-compute-strategy. I have an expiring GPU allowance, a separate token-priced endpoint, and a laptop with limited RAM. I need to compare prompts on one model. Give me a plan only.
 
 A useful answer checks which service the allowance covers, moves feasible CPU preparation off billed hardware, and names the evidence needed to scale or stop. It should flag any unknown overage or release condition before committing resources.
+
+> I have two local GPUs. Each can run one trial, and my data must stay on this workstation. How should I schedule independent comparisons?
+
+The plan should consider running a separate trial on each available GPU, check host memory and I/O contention, and compare end-to-end time and result quality against a single-device baseline.
 
 ## Evidence behind the categories
 
